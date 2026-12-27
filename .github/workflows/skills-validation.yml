@@ -6,6 +6,10 @@ on:
       - main
   pull_request:
 
+# The job only checks out the code and runs tests: a read-only token is enough.
+permissions:
+  contents: read
+
 env:
   # Opt JavaScript-based actions into Node 24 until it is the runner default (see GitHub Actions changelog).
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
