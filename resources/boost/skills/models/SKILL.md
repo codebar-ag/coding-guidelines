@@ -119,7 +119,7 @@ class Invoice extends Model
     protected function casts(): array
     {
         return [
-            'status'   => Status::class,
+            'status'   => InvoiceStatusEnum::class,
             'due_date' => 'date',
             'amount'   => 'decimal:2',
         ];
@@ -136,12 +136,12 @@ class Invoice extends Model
 
     public function isDraft(): bool
     {
-        return $this->status === Status::Draft;
+        return $this->status === InvoiceStatusEnum::Draft;
     }
 
     public function isPaid(): bool
     {
-        return $this->status === Status::Paid;
+        return $this->status === InvoiceStatusEnum::Paid;
     }
 
     // --- Activity Log ---
@@ -158,7 +158,7 @@ class Invoice extends Model
 
 ```php
 // tests/Unit/Models/InvoiceTest.php
-use App\Enums\Status;
+use App\Enums\InvoiceStatusEnum;
 use App\Models\Invoice;
 use App\Models\InvoiceLine;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -169,7 +169,7 @@ uses(RefreshDatabase::class);
 it('supports invoice CRUD operations', function () {
     // Create
     $invoice = Invoice::factory()->create([
-        'status' => Status::Draft,
+        'status' => InvoiceStatusEnum::Draft,
         'amount' => '100.00',
     ]);
 
@@ -178,7 +178,7 @@ it('supports invoice CRUD operations', function () {
 
     // Read + cast/helper checks
     $fresh = Invoice::query()->findOrFail($invoice->id);
-    expect($fresh->status)->toBe(Status::Draft)
+    expect($fresh->status)->toBe(InvoiceStatusEnum::Draft)
         ->and($fresh->isDraft())->toBeTrue();
 
     // Update

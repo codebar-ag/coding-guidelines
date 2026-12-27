@@ -1,6 +1,6 @@
 ---
 name: enums
-description: PHP backed string enums used instead of constants or magic strings. Enums include `label()` and `color()` helper methods and are cast on Eloquent models.
+description: PHP backed string enums used instead of constants or magic strings. Enum classes end with the `Enum` suffix (`InvoiceStatusEnum`), include `label()` and `color()` helper methods and are cast on Eloquent models. Use when creating, naming, renaming or reviewing enums.
 compatible_agents:
   - architect
   - implement
@@ -35,14 +35,17 @@ compatible_agents:
 - Place all enums in `app/Enums/`
 - Always cast enum columns in model `casts()` methods
 - Use enum string values in migrations: `$table->string('status')->default('draft')`
-- Reference enum cases in code, never raw strings: `Status::Draft` not `'draft'`
+- Reference enum cases in code, never raw strings: `InvoiceStatusEnum::Draft` not `'draft'`
 - Use `match` expressions in `label()` and `color()` — never if/else chains
-- Enum naming: `PascalCase` for enum classes and `PascalCase` for cases (`Status::Draft`)
+- Enum classes are `PascalCase` and **always end with the `Enum` suffix**, like `Controller`, `Request` or `Policy`: `InvoiceStatusEnum`, `PaymentMethodEnum` (file `app/Enums/InvoiceStatusEnum.php`)
+- Name the enum after what it describes, not a bare word: `InvoiceStatusEnum`, not `StatusEnum`
+- Cases are `PascalCase` without a suffix: `InvoiceStatusEnum::Draft`
+- The attribute, column and cast key stay without the suffix: `'status' => InvoiceStatusEnum::class`
 
 ## Examples
 
 ```php
-enum Status: string
+enum InvoiceStatusEnum: string
 {
     case Draft    = 'draft';
     case Active   = 'active';
@@ -73,18 +76,19 @@ enum Status: string
 protected function casts(): array
 {
     return [
-        'status' => Status::class,
+        'status' => InvoiceStatusEnum::class,
     ];
 }
 
 // Usage
-if ($invoice->status === Status::Draft) { ... }
+if ($invoice->status === InvoiceStatusEnum::Draft) { ... }
 echo $invoice->status->label(); // 'Draft'
 ```
 
 ## Anti-Patterns
 
-- Using raw strings instead of enum cases: `'draft'` instead of `Status::Draft`
+- Naming an enum class without the `Enum` suffix (`InvoiceStatus`) or with a bare name (`StatusEnum`)
+- Using raw strings instead of enum cases: `'draft'` instead of `InvoiceStatusEnum::Draft`
 - Using integer-backed enums when string enums are more readable
 - Forgetting to cast enum columns in the model's `casts()` method
 - Using if/else chains instead of `match` expressions in `label()` or `color()`
