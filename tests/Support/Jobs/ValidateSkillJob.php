@@ -12,7 +12,9 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Laravel\Ai\Exceptions\ProviderConnectionException;
 use Laravel\Ai\Exceptions\ProviderOverloadedException;
+use Laravel\Ai\Exceptions\RateLimitedException;
 
 final class ValidateSkillJob implements ShouldQueue
 {
@@ -77,7 +79,7 @@ PROMPT,
                 $attemptUsed = $attempt;
 
                 break;
-            } catch (ProviderOverloadedException $exception) {
+            } catch (ProviderOverloadedException|ProviderConnectionException|RateLimitedException $exception) {
                 $status = $attempt < $maxAttempts ? 'overloaded_retrying' : 'overloaded_failed';
                 $logEntry = [
                     'timestamp' => date(DATE_ATOM),

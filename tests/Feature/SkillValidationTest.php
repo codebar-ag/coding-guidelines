@@ -5,7 +5,9 @@ declare(strict_types=1);
 use CodebarAg\CodingGuidelines\Tests\Support\Agents\SkillQualityAgent;
 use CodebarAg\CodingGuidelines\Tests\Support\Validation\SkillValidationAi;
 use CodebarAg\CodingGuidelines\Tests\Support\Validation\SkillValidationQuality;
+use Laravel\Ai\Exceptions\ProviderConnectionException;
 use Laravel\Ai\Exceptions\ProviderOverloadedException;
+use Laravel\Ai\Exceptions\RateLimitedException;
 use Symfony\Component\Finder\Finder;
 
 dataset('skills', function (): array {
@@ -82,7 +84,7 @@ PROMPT,
             );
 
             break;
-        } catch (ProviderOverloadedException $exception) {
+        } catch (ProviderOverloadedException|ProviderConnectionException|RateLimitedException $exception) {
             $status = $attempt < $maxAttempts ? 'overloaded_retrying' : 'overloaded_failed';
             $overloadLogEntry = [
                 'timestamp' => date(DATE_ATOM),
@@ -109,10 +111,11 @@ PROMPT,
             if ($attempt >= $maxAttempts) {
                 $this->fail(
                     sprintf(
-                        'AI provider overload after %d attempts for %s (model: %s).',
+                        'AI provider unavailable after %d attempts for %s (model: %s): %s',
                         $maxAttempts,
                         $relativePath,
-                        $model
+                        $model,
+                        $exception->getMessage()
                     )
                 );
             }
