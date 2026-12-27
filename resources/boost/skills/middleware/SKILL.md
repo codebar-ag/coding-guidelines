@@ -19,7 +19,7 @@ compatible_agents:
 ## Preconditions
 
 - Middleware class path exists: `app/Http/Middleware/`.
-- Registration point is available in `bootstrap/app.php` (`->withMiddleware(...)` for Laravel 11+).
+- Registration point is available in `bootstrap/app.php` (`->withMiddleware(...)`).
 - The behavior is request/response pipeline logic, not model/domain behavior.
 
 ## Process
@@ -85,7 +85,7 @@ public function handle(Request $request, Closure $next): Response
 ```
 
 ```php
-// Laravel 11+ registration in bootstrap/app.php
+// Registration in bootstrap/app.php
 ->withMiddleware(function (Middleware $middleware) {
     // Global middleware (all routes)
     $middleware->append(ForceJsonResponse::class);

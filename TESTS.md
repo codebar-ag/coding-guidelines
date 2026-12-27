@@ -12,6 +12,7 @@ Goal: run the full testing checklist end-to-end and return objective PASS/FAIL e
 Load these skills first:
 
 - Core testing: `pesttesting`, `phpunit`, `phpstan`
+- Browser tests (only where a real browser is needed): `pest-browser` (Playwright; Laravel Dusk is not used)
 - Quality and formatting: `php`, `general`
 - Domain skills by touched files: `models`, `enums`, `jobs`
 
@@ -20,6 +21,7 @@ Skill references:
 - `resources/boost/skills/pesttesting/SKILL.md`
 - `resources/boost/skills/phpunit/SKILL.md`
 - `resources/boost/skills/phpstan/SKILL.md`
+- `resources/boost/skills/pest-browser/SKILL.md`
 - `resources/boost/skills/php/SKILL.md`
 - `resources/boost/skills/general/SKILL.md`
 - `resources/boost/skills/models/SKILL.md`
