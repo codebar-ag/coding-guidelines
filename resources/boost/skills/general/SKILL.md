@@ -1,6 +1,6 @@
 ---
 name: general
-description: Project-wide Laravel conventions that always apply: configuration access, database patterns, logging, activity logging, and code formatting.
+description: "Project-wide Laravel conventions that always apply: configuration access, database patterns, logging, activity logging, and code formatting."
 compatible_agents:
   - architect
   - implement

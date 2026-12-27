@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use CodebarAg\CodingGuidelines\Tests\Support\Agents\SkillQualityAgent;
+use CodebarAg\CodingGuidelines\Tests\Support\Validation\SkillValidationAi;
 use CodebarAg\CodingGuidelines\Tests\Support\Validation\SkillValidationQuality;
-use Laravel\Ai\Enums\Lab;
 use Laravel\Ai\Exceptions\ProviderOverloadedException;
 use Symfony\Component\Finder\Finder;
 
@@ -42,10 +42,10 @@ beforeAll(function (): void {
 });
 
 it('validates SKILL.md via Laravel AI: :relativePath', function (string $relativePath): void {
-    $apiKey = env('ANTHROPIC_API_KEY');
+    $missing = SkillValidationAi::missing();
 
-    if (! $apiKey) {
-        $this->markTestSkipped('ANTHROPIC_API_KEY is not set; skipping AI-based skill validation.');
+    if ($missing !== null) {
+        $this->markTestSkipped($missing.'; skipping AI-based skill validation.');
     }
 
     $root = dirname(__DIR__, 2);
@@ -57,7 +57,8 @@ it('validates SKILL.md via Laravel AI: :relativePath', function (string $relativ
     }
 
     $markdown = (string) file_get_contents($absolutePath);
-    $model = env('ANTHROPIC_MODEL', 'claude-haiku-4-5');
+    $provider = SkillValidationAi::provider();
+    $model = SkillValidationAi::model();
     $agent = new SkillQualityAgent;
     $maxAttempts = max(1, (int) env('SKILL_VALIDATION_MAX_ATTEMPTS', 3));
     $retryBackoffMs = [1000, 2000, 4000];
@@ -76,7 +77,7 @@ SKILL.md contents:
 {$markdown}
 ------------------
 PROMPT,
-                provider: Lab::Anthropic,
+                provider: $provider,
                 model: $model,
             );
 
@@ -86,7 +87,7 @@ PROMPT,
             $overloadLogEntry = [
                 'timestamp' => date(DATE_ATOM),
                 'path' => $relativePath,
-                'provider' => 'anthropic',
+                'provider' => $provider,
                 'model' => $model,
                 'status' => $status,
                 'attempt' => $attempt,
@@ -174,7 +175,7 @@ PROMPT,
     $logEntry = [
         'timestamp' => date(DATE_ATOM),
         'path' => $relativePath,
-        'provider' => 'anthropic',
+        'provider' => $provider,
         'model' => $model,
         'status' => 'success',
         'attempt' => $attempt ?? 1,

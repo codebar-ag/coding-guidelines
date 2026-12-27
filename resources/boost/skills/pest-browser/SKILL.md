@@ -40,6 +40,8 @@ compatible_agents:
 
 ## Rules
 
+- Playwright (through `pestphp/pest-plugin-browser`) is the only browser test driver. Laravel Dusk, Selenium and ChromeDriver are not used in any project.
+- An existing Dusk test is rewritten as a Pest browser test, not extended; when the last one is gone, remove `laravel/dusk`, `DuskTestCase`, `phpunit.dusk.xml`, `tests/Browser/Pages` and the Dusk CI job.
 - Browser tests live in `tests/Browser/` and use Pest functions (`it()` / `test()`), not classes.
 - The app is served in-process: `RefreshDatabase`, factories, `Notification::fake()` and config set in the test apply to the page.
 - Target elements by visible text or label first, `@name` second (`@name` means `[data-testid="name"]` or `[data-test="name"]`), CSS selectors last. Never CSS classes.
