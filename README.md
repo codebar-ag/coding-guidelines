@@ -279,7 +279,7 @@ This package validates its own skills using Pest and the [Laravel AI SDK](https:
   - `AI_URL`: the base URL of the provider. Required for `azure`: the Azure Foundry resource URL, with or without the trailing `/openai/v1` (for example `https://<resource>.openai.azure.com/openai/v1`).
   - `AI_MODEL`: the model name; with `azure` the name of the deployment. Default: `gpt-6-2-sol`.
 - **Another provider locally** (for example Claude): set `AI_PROVIDER=anthropic`, `AI_API_KEY` and `AI_MODEL` in your local `phpunit.xml`; `AI_URL` can stay empty.
-- **Retries**: optionally set `SKILL_VALIDATION_MAX_ATTEMPTS` (default: `3`) to control strict fail-after-retry behavior for temporary provider overloads.
+- **Retries**: optionally set `SKILL_VALIDATION_MAX_ATTEMPTS` (default: `3`) to control strict fail-after-retry behavior for temporary provider failures (overload, connection error, rate limit).
 - **PHPUnit config**: `phpunit.xml.dist` is committed; copy to `phpunit.xml` (gitignored) for local overrides.
 
 The `.github/workflows/skills-validation.yml` workflow runs these checks on pushes and pull requests. Configure `AI_API_KEY` and `AI_URL` as GitHub secrets. `AI_MODEL` is optional (repository variable or secret); CI uses the `azure` provider.
@@ -290,7 +290,7 @@ Under the hood, skills validation is performed by a small Laravel AI agent and s
 - **Per-skill tests**: `vendor/bin/pest --group=skills` runs one live AI validation test per `SKILL.md` file (currently 38 tests), so failures are isolated by file.
 - **Batch command**: `skills:validate` discovers each `resources/boost/skills/**/SKILL.md` file and dispatches (or runs with `--sync`) one validation job per file.
 - **Logging**: each validation appends JSON lines to `storage/logs/skills-validation.log`, including the input markdown, structured output, usage/token metadata, provider status, retry attempt metadata, and output-quality audit fields.
-- **Strict overload handling**: both per-skill tests and queue jobs retry bounded times and then fail explicitly when the provider remains overloaded.
+- **Strict overload handling**: both per-skill tests and queue jobs retry bounded times and then fail explicitly when the provider stays unavailable (overloaded, unreachable or rate limited).
 - **Queue safety**: queued batch validation keeps queue-level retries/backoff in `ValidateSkillJob` in addition to bounded in-job retries for transient overloads.
 
 CI now validates skills directly through the per-skill test dataset, while the queue command remains available for manual or maintenance batch runs.
