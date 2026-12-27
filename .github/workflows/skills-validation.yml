@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php-version: ['8.4', '8.5']
+        php-version: ['8.5', '8.6']
 
     steps:
       - name: Checkout code
@@ -36,7 +36,10 @@ jobs:
 
       - name: Validate skills with Pest
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          ANTHROPIC_MODEL: ${{ secrets.ANTHROPIC_MODEL }}
+          # OpenAI through Azure Foundry. AI_URL is the resource URL, AI_MODEL the deployment name.
+          AI_PROVIDER: azure
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          AI_URL: ${{ secrets.AI_URL }}
+          AI_MODEL: ${{ vars.AI_MODEL || secrets.AI_MODEL || 'gpt-6-2-sol' }}
         run: vendor/bin/pest --group=skills
 

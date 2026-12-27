@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CodebarAg\CodingGuidelines\Tests\Support\Console;
 
 use CodebarAg\CodingGuidelines\Tests\Support\Jobs\ValidateSkillJob;
+use CodebarAg\CodingGuidelines\Tests\Support\Validation\SkillValidationAi;
 use Illuminate\Console\Command;
 use Symfony\Component\Finder\Finder;
 
@@ -13,7 +14,7 @@ final class ValidateSkillsCommand extends Command
     /**
      * @var string
      */
-    protected $signature = 'skills:validate {--sync : Run validation jobs synchronously} {--model= : Override the Anthropic model to use}';
+    protected $signature = 'skills:validate {--sync : Run validation jobs synchronously} {--model= : Override the model (AI_MODEL) to use}';
 
     /**
      * @var string
@@ -22,10 +23,10 @@ final class ValidateSkillsCommand extends Command
 
     public function handle(): int
     {
-        $apiKey = env('ANTHROPIC_API_KEY');
+        $missing = SkillValidationAi::missing();
 
-        if (! $apiKey) {
-            $this->warn('ANTHROPIC_API_KEY is not set; skipping AI-based skill validation.');
+        if ($missing !== null) {
+            $this->warn($missing.'; skipping AI-based skill validation.');
 
             return self::SUCCESS;
         }
@@ -51,7 +52,7 @@ final class ValidateSkillsCommand extends Command
         $finder = new Finder;
         $finder->files()->in($skillsRoot)->name('SKILL.md');
 
-        $model = (string) ($this->option('model') ?: env('ANTHROPIC_MODEL', 'claude-haiku-4-5'));
+        $model = (string) ($this->option('model') ?: SkillValidationAi::model());
         $runSync = (bool) $this->option('sync');
 
         foreach ($finder as $file) {

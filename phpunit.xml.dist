@@ -4,10 +4,14 @@
     bootstrap="vendor/autoload.php"
 >
     <php>
-        <!-- ANTHROPIC_API_KEY is intentionally empty here.
-             Override it via your shell environment or a local phpunit.xml (gitignored). -->
-        <env name="ANTHROPIC_API_KEY" value="" />
-        <env name="ANTHROPIC_MODEL" value="claude-haiku-4-5" />
+        <!-- AI_API_KEY and AI_URL are intentionally empty here.
+             Override them via your shell environment or a local phpunit.xml (gitignored).
+             AI_PROVIDER is any Laravel AI SDK provider (azure, openai, anthropic, ...).
+             With azure, AI_URL is the Azure Foundry resource URL and AI_MODEL the deployment name. -->
+        <env name="AI_PROVIDER" value="azure" />
+        <env name="AI_API_KEY" value="" />
+        <env name="AI_URL" value="" />
+        <env name="AI_MODEL" value="gpt-6-2-sol" />
         <env name="SKILL_VALIDATION_MAX_ATTEMPTS" value="3" />
     </php>
 

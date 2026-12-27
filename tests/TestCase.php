@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace CodebarAg\CodingGuidelines\Tests;
 
+use CodebarAg\CodingGuidelines\Tests\Support\Validation\SkillValidationAi;
 use Laravel\Ai\AiServiceProvider;
 use Orchestra\Testbench\TestCase as BaseTestCase;
-use Prism\Prism\PrismServiceProvider;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -17,7 +17,11 @@ abstract class TestCase extends BaseTestCase
     {
         return [
             AiServiceProvider::class,
-            PrismServiceProvider::class,
         ];
+    }
+
+    protected function defineEnvironment($app): void
+    {
+        $app['config']->set(SkillValidationAi::config());
     }
 }

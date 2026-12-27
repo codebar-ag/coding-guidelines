@@ -8,8 +8,8 @@ Shared Laravel coding and architecture guidelines for codebar-ag projects, optim
 
 ## Requirements
 
-- **PHP:** ^8.4 (8.4 and 8.5; SemVer caret includes any future 8.x before 9.0)  
-- **Laravel:** 12.x or 13.x (`illuminate/console` and `illuminate/support`: `^12.41.1|^13.0`)  
+- **PHP:** ^8.5 (8.5 and any later 8.x)  
+- **Laravel:** 13.x (`illuminate/console` and `illuminate/support`: `^13.0`)  
 - **Laravel Boost:** ^2.2 (installed automatically as a dependency)
 
 ---
@@ -268,23 +268,29 @@ If your editor supports MCP (Model Context Protocol), configure it to use the Bo
 
 ---
 
-## Claude-based skills validation
+## AI-based skills validation
 
-This package validates its own skills using Pest and the [Laravel AI SDK](https://laravel.com/docs/12.x/ai-sdk) (see also the [13.x docs](https://laravel.com/docs/13.x/ai-sdk) when developing on Laravel 13):
+This package validates its own skills using Pest and the [Laravel AI SDK](https://laravel.com/docs/13.x/ai-sdk):
 
 - **Run locally**: `vendor/bin/pest --group=skills`
-- **Environment**: Set `ANTHROPIC_API_KEY` and optionally `ANTHROPIC_MODEL` (default in `phpunit.xml.dist`: `claude-haiku-4-5`).
+- **Environment**: the settings are provider-neutral:
+  - `AI_PROVIDER`: any Laravel AI SDK provider (`azure`, `openai`, `anthropic`, …). Default: `azure` (OpenAI through Azure Foundry).
+  - `AI_API_KEY`: the API key. Without it the AI tests are skipped.
+  - `AI_URL`: the base URL of the provider. Required for `azure`: the Azure Foundry resource URL, with or without the trailing `/openai/v1` (for example `https://<resource>.openai.azure.com/openai/v1`).
+  - `AI_MODEL`: the model name; with `azure` the name of the deployment. Default: `gpt-6-2-sol`.
+- **Another provider locally** (for example Claude): set `AI_PROVIDER=anthropic`, `AI_API_KEY` and `AI_MODEL` in your local `phpunit.xml`; `AI_URL` can stay empty.
 - **Retries**: optionally set `SKILL_VALIDATION_MAX_ATTEMPTS` (default: `3`) to control strict fail-after-retry behavior for temporary provider overloads.
 - **PHPUnit config**: `phpunit.xml.dist` is committed; copy to `phpunit.xml` (gitignored) for local overrides.
 
-The `.github/workflows/skills-validation.yml` workflow runs these checks on pushes and pull requests. Configure `ANTHROPIC_API_KEY` and `ANTHROPIC_MODEL` as GitHub secrets.
+The `.github/workflows/skills-validation.yml` workflow runs these checks on pushes and pull requests. Configure `AI_API_KEY` and `AI_URL` as GitHub secrets. `AI_MODEL` is optional (repository variable or secret); CI uses the `azure` provider.
 
 Under the hood, skills validation is performed by a small Laravel AI agent and supports both direct test execution and queued batch execution:
 
-- **Per-skill tests**: `vendor/bin/pest --group=skills` runs one live Anthropic validation test per `SKILL.md` file (currently 37 tests), so failures are isolated by file.
+- **Header tests**: `vendor/bin/pest --group=skills` also checks that every `SKILL.md` has a valid YAML header with `name` and `description`. This needs no API key.
+- **Per-skill tests**: `vendor/bin/pest --group=skills` runs one live AI validation test per `SKILL.md` file (currently 38 tests), so failures are isolated by file.
 - **Batch command**: `skills:validate` discovers each `resources/boost/skills/**/SKILL.md` file and dispatches (or runs with `--sync`) one validation job per file.
 - **Logging**: each validation appends JSON lines to `storage/logs/skills-validation.log`, including the input markdown, structured output, usage/token metadata, provider status, retry attempt metadata, and output-quality audit fields.
-- **Strict overload handling**: both per-skill tests and queue jobs retry bounded times and then fail explicitly when Anthropic remains overloaded.
+- **Strict overload handling**: both per-skill tests and queue jobs retry bounded times and then fail explicitly when the provider remains overloaded.
 - **Queue safety**: queued batch validation keeps queue-level retries/backoff in `ValidateSkillJob` in addition to bounded in-job retries for transient overloads.
 
 CI now validates skills directly through the per-skill test dataset, while the queue command remains available for manual or maintenance batch runs.

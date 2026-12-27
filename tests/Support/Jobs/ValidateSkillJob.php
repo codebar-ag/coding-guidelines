@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace CodebarAg\CodingGuidelines\Tests\Support\Jobs;
 
 use CodebarAg\CodingGuidelines\Tests\Support\Agents\SkillQualityAgent;
+use CodebarAg\CodingGuidelines\Tests\Support\Validation\SkillValidationAi;
 use CodebarAg\CodingGuidelines\Tests\Support\Validation\SkillValidationQuality;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use Laravel\Ai\Enums\Lab;
 use Laravel\Ai\Exceptions\ProviderOverloadedException;
 
 final class ValidateSkillJob implements ShouldQueue
@@ -52,6 +52,7 @@ final class ValidateSkillJob implements ShouldQueue
         }
 
         $agent = new SkillQualityAgent;
+        $provider = SkillValidationAi::provider();
         $maxAttempts = max(1, (int) env('SKILL_VALIDATION_MAX_ATTEMPTS', 3));
         $retryBackoffMs = [1000, 2000, 4000];
         $response = null;
@@ -70,7 +71,7 @@ SKILL.md contents:
 {$markdown}
 ------------------
 PROMPT,
-                    provider: Lab::Anthropic,
+                    provider: $provider,
                     model: $this->model,
                 );
                 $attemptUsed = $attempt;
@@ -81,7 +82,7 @@ PROMPT,
                 $logEntry = [
                     'timestamp' => date(DATE_ATOM),
                     'path' => $this->relativePath,
-                    'provider' => 'anthropic',
+                    'provider' => $provider,
                     'model' => $this->model,
                     'status' => $status,
                     'attempt' => $attempt,
@@ -136,7 +137,7 @@ PROMPT,
         $logEntry = [
             'timestamp' => date(DATE_ATOM),
             'path' => $this->relativePath,
-            'provider' => 'anthropic',
+            'provider' => $provider,
             'model' => $this->model,
             'status' => 'success',
             'attempt' => $attemptUsed,

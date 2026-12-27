@@ -66,15 +66,9 @@ TXT;
             'skill_name' => $schema->string()->required(),
             'path' => $schema->string()->required(),
             'valid' => $schema->boolean()->required(),
-            'errors' => $schema->array(
-                $schema->string()
-            )->required(),
-            'warnings' => $schema->array(
-                $schema->string()
-            )->required(),
-            'improvements' => $schema->array(
-                $schema->string()
-            )->required(),
+            'errors' => $schema->array()->items($schema->string())->required(),
+            'warnings' => $schema->array()->items($schema->string())->required(),
+            'improvements' => $schema->array()->items($schema->string())->required(),
         ];
     }
 }
