@@ -6,7 +6,6 @@ namespace CodebarAg\CodingGuidelines\Tests;
 
 use Laravel\Ai\AiServiceProvider;
 use Orchestra\Testbench\TestCase as BaseTestCase;
-use Prism\Prism\PrismServiceProvider;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -17,7 +16,6 @@ abstract class TestCase extends BaseTestCase
     {
         return [
             AiServiceProvider::class,
-            PrismServiceProvider::class,
         ];
     }
 }

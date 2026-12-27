@@ -281,6 +281,7 @@ The `.github/workflows/skills-validation.yml` workflow runs these checks on push
 
 Under the hood, skills validation is performed by a small Laravel AI agent and supports both direct test execution and queued batch execution:
 
+- **Header tests**: `vendor/bin/pest --group=skills` also checks that every `SKILL.md` has a valid YAML header with `name` and `description`. This needs no API key.
 - **Per-skill tests**: `vendor/bin/pest --group=skills` runs one live Anthropic validation test per `SKILL.md` file (currently 37 tests), so failures are isolated by file.
 - **Batch command**: `skills:validate` discovers each `resources/boost/skills/**/SKILL.md` file and dispatches (or runs with `--sync`) one validation job per file.
 - **Logging**: each validation appends JSON lines to `storage/logs/skills-validation.log`, including the input markdown, structured output, usage/token metadata, provider status, retry attempt metadata, and output-quality audit fields.
