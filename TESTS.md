@@ -124,6 +124,7 @@ For each touched class, include as applicable:
 #### Enums (`app/Enums/*`)
 
 - [ ] Dedicated enum test file exists.
+- [ ] Enum class name ends with `Enum` (`InvoiceStatusEnum`).
 - [ ] All cases verified.
 - [ ] `label()` and `color()` verified per case.
 - [ ] Backward compatibility checked for persisted values.
